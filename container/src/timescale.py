@@ -36,7 +36,7 @@ class TimescaleClient:
         INSERT INTO message_feed (
             timestamp, platform_name, platform_user_id, platform_user_name,
             platform_message_id, platform_message_url, source_account_id, source_channel_name,
-            source_channel_id, platform_specific, message_id
+            source_channel_id, platform_specific, message_id, reply_to
         )
         VALUES %s
         ON CONFLICT (timestamp, platform_name, platform_message_id) DO NOTHING;
@@ -78,6 +78,7 @@ class TimescaleClient:
                             msg["source"]["channel"].get("id", None),
                             json.dumps(msg.get("platform_specific", {})),
                             unique_message_id,
+                            msg.get("reply_to", None),
                         )
                         message_feed_values.append(message_feed_data)
 

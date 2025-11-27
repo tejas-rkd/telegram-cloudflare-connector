@@ -48,6 +48,10 @@
     "geo_coords": {
       "$ref": "https://geojson.org/schema/GeoJSON.json"
     },
+    "reply_to": {
+      "type": "string",
+      "description": "Reference to the original message being replied to, formatted as channel_id:message_id"
+    },
     "source": {
       "type": "object",
       "properties": {

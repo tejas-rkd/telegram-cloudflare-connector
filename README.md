@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS "message_feed" (
 	"source_channel_id" text,
 	"platform_specific" jsonb,
 	"message_id" integer NOT NULL,
+	"reply_to" text,
 	CONSTRAINT "message_feed_id_timestamp_pk" PRIMARY KEY("id","timestamp"),
 	CONSTRAINT "message_feed_timestamp_platform_name_platform_message_id_unique" UNIQUE("timestamp","platform_name","platform_message_id")
 );

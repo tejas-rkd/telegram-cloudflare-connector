@@ -173,6 +173,13 @@ class TelegramConnector:
                 },
             }
 
+            # Extract reply_to information if present
+            # Format: <source_channel_id>:<platform_message_id>
+            if message_item.reply_to and hasattr(message_item.reply_to, 'reply_to_msg_id'):
+                reply_to_msg_id = message_item.reply_to.reply_to_msg_id
+                if reply_to_msg_id:
+                    message_data["reply_to"] = f"{dialog_entity.id}:{reply_to_msg_id}"
+
             if hasattr(dialog_entity, "username") and dialog_entity.username:
                 message_data["message"]["url"] = f"https://t.me/{dialog_entity.username}"
 
