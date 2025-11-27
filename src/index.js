@@ -38,26 +38,52 @@ export class MyContainer extends Container {
   sleepAfter = "10s"
 
   envVars = {
-    TELEGRAM_API_ID: env.TELEGRAM_API_ID,
-    TELEGRAM_API_HASH: env.TELEGRAM_API_HASH,
-    TELEGRAM_SESSION_STR: env.TELEGRAM_SESSION_STR,
     TIMESCALE_CONNECTION: env.TIMESCALE_CONNECTION,
+    TELEGRAM_ACCOUNTS: env.TELEGRAM_ACCOUNTS,
   }
 }
 
 export default {
   async scheduled(ctx, env) {
-    try {
-      const url = "https://example.com/"
-      const containerInstance = getContainer(env.CONTAINER, "theOnlyOne")
-      console.log("Container instance created")
+    const accounts = JSON.parse(env.TELEGRAM_ACCOUNTS || "[]")
+    console.log(`INFO: Starting scheduled run for ${accounts.length} accounts`)
+    const results = { success: [], failed: [] }
 
-      await containerInstance.fetch(url)
-      return new Response("Success", { status: 200 })
-      
-    } catch (e) {
-      console.error("Error in scheduled handler:", e)
-      return new Response(e.message, { status: 500 })
+    const processAccount = async (account) => {
+      try {
+        console.log(`INFO: Processing account ${account.id}`)
+        const containerInstance = getContainer(env.CONTAINER, account.id)
+        
+        const response = await containerInstance.fetch("https://container/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            apiId: account.apiId,
+            apiHash: account.apiHash,
+            sessionStr: account.sessionStr,
+          }),
+        })
+
+        if (!response.ok) {
+          throw new Error(`Container returned ${response.status}: ${await response.text()}`)
+        }
+
+        results.success.push(account.id)
+        console.log(`INFO: Successfully processed account ${account.id}`)
+      } catch (e) {
+        results.failed.push({ id: account.id, error: e.message })
+        console.error(`ERROR: Failed to process account ${account.id}:`, e.message)
+      }
     }
+
+    await Promise.all(accounts.map(processAccount))
+
+    const summary = `Completed: ${results.success.length} success, ${results.failed.length} failed`
+    console.log(`INFO: ${summary}`)
+    
+    if (results.failed.length > 0) {
+      return new Response(JSON.stringify(results), { status: 207, headers: { "Content-Type": "application/json" } })
+    }
+    return new Response(summary, { status: 200 })
   },
 }

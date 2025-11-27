@@ -10,14 +10,26 @@ logging.getLogger().setLevel(logging.INFO)
 
 app = Flask(__name__)
 
-telegram = get_telegram_client()
 timescale = get_timescale_client()
 
-@app.route("/")
+@app.route("/", methods=["POST"])
 def run_connector():
     logging.info("Container initialized")
 
     try:
+        data = request.get_json()
+        if not data:
+            return jsonify({"error": "Missing request body"}), HTTPStatus.BAD_REQUEST
+        
+        api_id = data.get("apiId")
+        api_hash = data.get("apiHash")
+        session_str = data.get("sessionStr")
+
+        if not all([api_id, api_hash, session_str]):
+            return jsonify({"error": "Missing required credentials (apiId, apiHash, sessionStr)"}), HTTPStatus.BAD_REQUEST
+
+        telegram = get_telegram_client(api_id, api_hash, session_str)
+        
         connector = TelegramConnector(timescale, telegram)
         logging.info("TelegramConnector instance created")
         connector.start()

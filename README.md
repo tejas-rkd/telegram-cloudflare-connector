@@ -45,7 +45,28 @@ Then generate session string using [container/scripts/generate_session_str.py](c
 
 The script will request input for the `api_id` and `api_hash`. Additionally, it will ask for the phone number associated with the account, and a verification code will be sent to that number. You will find session string printed out in your terminal. 
 
-Then you can add these three as Cloudflare Secrets: `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` and `TELEGRAM_SESSION_STR`.
+Then add the accounts as a Cloudflare Secret using:
+
+```bash
+wrangler secret put TELEGRAM_ACCOUNTS
+```
+
+```json
+[
+    {
+        "id": "account1",
+        "apiId": "36162368",
+        "apiHash": "328b8de6...",
+        "sessionStr": "1BVtsOGwB..."
+    },
+    {
+        "id": "account2",
+        "apiId": "33352352",
+        "apiHash": "6ee737e5c...",
+        "sessionStr": "1BVtsOM..."
+    }
+]
+```
 
 ## Useful Resources
 
